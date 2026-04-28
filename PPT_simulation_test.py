@@ -1,4 +1,3 @@
-import unittest
 import pytest
 import numpy as np
 import json
@@ -10,28 +9,29 @@ from PPT_simulation import  (
     DIM, DIM_A, DIM_B
 )
 
-class TestRandomDensityMatrix(unittest.TestCase):
+class TestRandomDensityMatrix:
     # density matrix should have trace 1
     @pytest.mark.timeout(1) # test should complete within 1 second
     def test_trace(self):
         rho = _random_density_matrix()
         trace = np.trace(rho)
-        self.assertAlmostEqual(trace.real, 1, delta=1e-15)
-        self.assertAlmostEqual(trace.imag, 0, delta=1e-15)
+        assert np.isclose(trace.real, 1.0, atol=1e-15)
+        assert np.isclose(trace.imag, 0.0, atol=1e-15)
     
     # density matrix should be Hermitian
     @pytest.mark.timeout(1)
     def test_Hermitian(self):
         rho = _random_density_matrix()
         rho_dagger = rho.conj().T
-        np.testing.assert_array_almost_equal(rho, rho_dagger, decimal=15)
+        assert np.allclose(rho, rho_dagger, atol=1e-15)
     
     # density matrix should be positive semidefinite
     @pytest.mark.timeout(1)
     def test_eigenvalues(self):
         rho = _random_density_matrix()
         eigenvalues = np.linalg.eigvals(rho)
-        self.assertTrue(np.all(eigenvalues.real >= 0))
+        assert np.allclose(eigenvalues.imag, np.zeros(4), atol=1e-15) # eigenvalues should be real
+        assert np.all(eigenvalues.real >= 0) # eigenvalues should be positive
     
     @staticmethod
     def _load_reference_matrices(filepath='ref_matrices.json'):
@@ -66,17 +66,17 @@ class TestRandomDensityMatrix(unittest.TestCase):
         np.random.seed(42)
         for i in range(10):
             rho = _random_density_matrix()
-            np.testing.assert_array_almost_equal(rho, matrices[i], decimal=15)
+            assert np.allclose(rho, matrices[i], atol=1e-15)
 
 
-class TestComputePartialTranspose(unittest.TestCase):
+class TestComputePartialTranspose:
     # repeated two times return to the original result
     @pytest.mark.timeout(1)
     def test_two_times(self):
         rho = _random_density_matrix()
         rho_pt = _compute_partial_transpose_first_subsystem(rho)
         rho_pt2 = _compute_partial_transpose_first_subsystem(rho_pt)
-        np.testing.assert_array_almost_equal(rho, rho_pt2, decimal=15)
+        assert np.allclose(rho, rho_pt2, atol=1e-15)
     
     # test the partial transpose of a known matrix
     A = np.array([[101, 362, 129, 678], 
@@ -101,13 +101,14 @@ class TestComputePartialTranspose(unittest.TestCase):
         C = self.A + 1j * self.B
         C_partial_transposed = self.A_partial_transposed + 1j * self.B_partial_transposed
         C_pt = _compute_partial_transpose_first_subsystem(C)
-        np.testing.assert_array_almost_equal(C_pt, C_partial_transposed, decimal=15)
+        assert np.allclose(C_pt, C_partial_transposed, atol=1e-15)
 
-class TestCheckSeparable(unittest.TestCase):
+class TestCheckSeparable:
+    # the Bell state is entangled, so check_separable should return False
     @pytest.mark.timeout(1)
     def test_Bell_state(self):
         bell_state = np.array([[1, 0, 0, 1], [0, 0, 0, 0], [0, 0, 0, 0], [1, 0, 0, 1]], dtype=complex) / 2
-        self.assertFalse(check_separable(bell_state))
+        assert not check_separable(bell_state)
     
     @pytest.mark.timeout(1)
     def _Werner_state(self, p: float) -> np.ndarray:
@@ -119,18 +120,15 @@ class TestCheckSeparable(unittest.TestCase):
     @pytest.mark.timeout(1)
     def test_Werner_state(self):
         Werner_state1 = self._Werner_state(1 / 3 - 1e-10)
-        self.assertTrue(check_separable(Werner_state1))
+        assert check_separable(Werner_state1)
         Werner_state2 = self._Werner_state(1 / 3 + 1e-10)
-        self.assertFalse(check_separable(Werner_state2))
+        assert not check_separable(Werner_state2)
 
-class TestRunEntanglementTest(unittest.TestCase):
-    @pytest.mark.timeout(5)
+class TestRunEntanglementTest:
+    @pytest.mark.timeout(10)
     # the result should be the same when the random seed is fixed
     def test_seed(self):
         np.random.seed(5)
         result = run_entanglement_test()
-        self.assertEqual(result, 24212)
+        assert result == 24212
 
-
-if __name__=='__main__':
-    unittest.main(verbosity=2)

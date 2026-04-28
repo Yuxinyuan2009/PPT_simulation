@@ -1,3 +1,4 @@
+import os
 import pytest
 import numpy as np
 import json
@@ -5,36 +6,34 @@ from PPT_simulation import  (
     _random_density_matrix,
     _compute_partial_transpose_first_subsystem,
     check_separable,
-    run_entanglement_test,
-    DIM, DIM_A, DIM_B
+    run_entanglement_test
 )
 
 class TestRandomDensityMatrix:
-    # density matrix should have trace 1
     @pytest.mark.timeout(1) # test should complete within 1 second
     def test_trace(self):
         rho = _random_density_matrix()
         trace = np.trace(rho)
-        assert np.isclose(trace.real, 1.0, atol=1e-15)
-        assert np.isclose(trace.imag, 0.0, atol=1e-15)
+        assert np.isclose(trace.real, 1.0, atol=1e-15), "the density matrix should have trace 1"
+        assert np.isclose(trace.imag, 0.0, atol=1e-15), "the density matrix should have a real trace"
     
     # density matrix should be Hermitian
     @pytest.mark.timeout(1)
     def test_Hermitian(self):
         rho = _random_density_matrix()
         rho_dagger = rho.conj().T
-        assert np.allclose(rho, rho_dagger, atol=1e-15)
+        assert np.allclose(rho, rho_dagger, atol=1e-15), "the density matrix should be Hermitian"
     
     # density matrix should be positive semidefinite
     @pytest.mark.timeout(1)
     def test_eigenvalues(self):
         rho = _random_density_matrix()
         eigenvalues = np.linalg.eigvals(rho)
-        assert np.allclose(eigenvalues.imag, np.zeros(4), atol=1e-15) # eigenvalues should be real
-        assert np.all(eigenvalues.real >= 0) # eigenvalues should be positive
+        assert np.allclose(eigenvalues.imag, np.zeros(4), atol=1e-15), "the eigenvalues of the density matrix should be real"
+        assert np.all(eigenvalues.real >= 0), "the eigenvalues of the density matrix should be non-negative"
     
     @staticmethod
-    def _load_reference_matrices(filepath='ref_matrices.json'):
+    def _load_reference_matrices(filepath=None) -> list:
         '''
         load first 10 reference density matrices from a json file for testing
         the json file should have the following format:
@@ -48,6 +47,10 @@ class TestRandomDensityMatrix:
     ]
 }
         '''
+        if filepath is None:
+            current_dir = os.path.dirname(os.path.abspath(__file__))
+            filepath = os.path.join(current_dir, 'ref_matrices.json')
+        
         with open(filepath, 'r') as f:
             data = json.load(f)
         matrices = []
@@ -66,7 +69,7 @@ class TestRandomDensityMatrix:
         np.random.seed(42)
         for i in range(10):
             rho = _random_density_matrix()
-            assert np.allclose(rho, matrices[i], atol=1e-15)
+            assert np.allclose(rho, matrices[i], atol=1e-15), "the generated density matrix does not match the reference matrix for seed 42"
 
 
 class TestComputePartialTranspose:
@@ -76,7 +79,7 @@ class TestComputePartialTranspose:
         rho = _random_density_matrix()
         rho_pt = _compute_partial_transpose_first_subsystem(rho)
         rho_pt2 = _compute_partial_transpose_first_subsystem(rho_pt)
-        assert np.allclose(rho, rho_pt2, atol=1e-15)
+        assert np.allclose(rho, rho_pt2, atol=1e-15), "applying partial transpose twice should return the original matrix"
     
     # test the partial transpose of a known matrix
     A = np.array([[101, 362, 129, 678], 
@@ -101,14 +104,14 @@ class TestComputePartialTranspose:
         C = self.A + 1j * self.B
         C_partial_transposed = self.A_partial_transposed + 1j * self.B_partial_transposed
         C_pt = _compute_partial_transpose_first_subsystem(C)
-        assert np.allclose(C_pt, C_partial_transposed, atol=1e-15)
+        assert np.allclose(C_pt, C_partial_transposed, atol=1e-15), "the computed partial transpose does not match the expected result for matrix C"
 
 class TestCheckSeparable:
     # the Bell state is entangled, so check_separable should return False
     @pytest.mark.timeout(1)
     def test_Bell_state(self):
         bell_state = np.array([[1, 0, 0, 1], [0, 0, 0, 0], [0, 0, 0, 0], [1, 0, 0, 1]], dtype=complex) / 2
-        assert not check_separable(bell_state)
+        assert not check_separable(bell_state), "the Bell state should be entangled"
     
     @pytest.mark.timeout(1)
     def _Werner_state(self, p: float) -> np.ndarray:
@@ -120,9 +123,9 @@ class TestCheckSeparable:
     @pytest.mark.timeout(1)
     def test_Werner_state(self):
         Werner_state1 = self._Werner_state(1 / 3 - 1e-10)
-        assert check_separable(Werner_state1)
+        assert check_separable(Werner_state1), "the Werner state with p < 1/3 should be separable"
         Werner_state2 = self._Werner_state(1 / 3 + 1e-10)
-        assert not check_separable(Werner_state2)
+        assert not check_separable(Werner_state2), "the Werner state with p > 1/3 should be entangled"
 
 class TestRunEntanglementTest:
     @pytest.mark.timeout(10)
@@ -130,5 +133,5 @@ class TestRunEntanglementTest:
     def test_seed(self):
         np.random.seed(5)
         result = run_entanglement_test()
-        assert result == 24212
+        assert result == 24212, f"the number of separable states should be 24212 when the random seed is 5, but got {result}"
 

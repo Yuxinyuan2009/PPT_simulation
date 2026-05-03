@@ -2,7 +2,7 @@ import os
 import pytest
 import numpy as np
 import json
-from PPT_simulation import  (
+from PPT_simulation.PPT_simulation import  (
     _random_density_matrix,
     _compute_partial_transpose_first_subsystem,
     check_separable,

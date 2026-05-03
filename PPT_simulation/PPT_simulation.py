@@ -7,7 +7,7 @@ DIM_B = 2 # the dimension of the second system
 
 SEED = 5 # random seed
 
-__all__ = ['check_separable', 'run_entanglement_test']
+
 
 def _random_density_matrix(dim: int = DIM) -> np.ndarray:
     '''
@@ -112,9 +112,3 @@ def run_entanglement_test(repeated_times: int = 100000):
     
     return count_separable_states
 
-if __name__ == "__main__":
-    if SEED is not None:
-        np.random.seed(SEED)
-    total = 100000
-    separable = run_entanglement_test(repeated_times=total)
-    print(f"Separable states: {separable} / {total} ({separable/total:.2%})")

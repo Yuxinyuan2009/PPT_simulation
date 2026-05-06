@@ -128,10 +128,3 @@ PPT_simulation/
 └── README.md                # This file
 ```
 
-## Requirements
-
-- Python 3.7+
-- numpy >= 1.19.0
-- tqdm >= 4.50.0
-- pytest >= 6.0.0 (for testing)
-- pytest-timeout (for testing)

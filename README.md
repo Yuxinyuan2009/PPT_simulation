@@ -50,7 +50,8 @@ separable_count = run_entanglement_test(repeated_times=1000)
 
 ### JSON format for single matrix check
 
-The JSON file for `--check` must follow this structure:
+The density matrix is a 4×4 complex matrix in the computational basis for two-qubit systems. It is decomposed into real and imaginary parts as `ρ = real + 1j * imag`. The JSON file for `--check` must follow this structure (row-major order):
+
 ```json
 {
     "real": [[r00, r01, r02, r03],
@@ -64,7 +65,7 @@ The JSON file for `--check` must follow this structure:
 }
 ```
 
-Example for a Bell state:
+Example for a Bell state $\frac{1}{\sqrt{2}}(\lvert 00 \rangle + \lvert 11 \rangle)$:
 ```json
 {
     "real": [[0.5, 0, 0, 0.5],
@@ -94,7 +95,7 @@ pytest tests/ -v
 
 ### Test Suite Overview
 
-The test suite (`tests/test_entanglement.py`) validates all core functionality:
+The test suite (`tests/PPT_simulation_test.py`) validates all core functionality:
 
 | Test Class | Purpose |
 |------------|---------|
@@ -112,19 +113,4 @@ The test suite (`tests/test_entanglement.py`) validates all core functionality:
 ✅ The package provides both a command-line interface and a Python API.  
 ✅ Single matrix checking mode enables quick verification of arbitrary states.
 
-## Package Structure
-
-```
-PPT_simulation/
-├── PPT_simulation/
-│   ├── __init__.py          # Public API export (check_separable, run_entanglement_test)
-│   ├── PPT_simulation.py      # Core implementation
-│   └── __main__.py          # CLI entry point (statistical test + single check)
-├── tests/
-│   ├── __init__.py
-│   ├── test_PPT_simulation.py # Unit tests
-│   └── ref_matrices.json    # Reference data for reproducibility
-├── setup.py                 # Package installation
-└── README.md                # This file
-```
 

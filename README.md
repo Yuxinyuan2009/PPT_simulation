@@ -7,7 +7,6 @@ This package implements the **Peres–Horodecki (PPT) criterion** to detect enta
 ## Installation
 
 ```bash
-cd PPT_simulation
 pip install -e .
 ```
 
@@ -15,9 +14,22 @@ pip install -e .
 
 ### Command line
 
+**Arguments**:
+
+| Argument | Type | Default | Description |
+|----------|------|---------|-------------|
+| `--seed` | int | `5` | Random seed for reproducibility in statistical test mode |
+| `--trials` | int | `100000` | Number of random states to generate and test |
+| `--check` | str | — | Path to a JSON file; switches to single-matrix check mode |
+
+**Outputs**:
+
+- **Statistical test mode** prints: `Separable states: {count} / {total} ({percentage})`
+- **Single matrix check mode** prints: `Separable: {True/False}` followed by a human-readable conclusion
+
 **Statistical test mode** (default):
 ```bash
-# Run with default settings (seed=5, trials=100000)
+# Run with default settings
 python -m PPT_simulation
 
 # Custom random seed and number of trials
@@ -47,6 +59,14 @@ is_separable = check_separable(rho)
 # Run statistical test on random states
 separable_count = run_entanglement_test(repeated_times=1000)
 ```
+
+**`check_separable(rho: np.ndarray) -> bool`**
+- `rho`: a 4×4 complex density matrix
+- Returns `True` if the state is separable (PPT criterion satisfied), `False` if entangled
+
+**`run_entanglement_test(repeated_times: int = 100000) -> int`**
+- `repeated_times`: number of random states to simulate (default: 100000)
+- Returns the count of separable states found
 
 ### JSON format for single matrix check
 

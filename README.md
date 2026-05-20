@@ -70,33 +70,25 @@ separable_count = run_entanglement_test(repeated_times=1000)
 
 ### JSON format for single matrix check
 
-The density matrix is a 4×4 complex matrix in the computational basis for two-qubit systems. It is decomposed into real and imaginary parts as `ρ = real + 1j * imag`. The JSON file for `--check` must follow this structure (row-major order):
+The density matrix is a 4×4 complex matrix in the computational basis for two-qubit systems. Each element is stored as a string in `"a+bj"` format (Python complex number literal). The JSON file for `--check` must follow this structure (row-major order):
 
 ```json
-{
-    "real": [[r00, r01, r02, r03],
-             [r10, r11, r12, r13],
-             [r20, r21, r22, r23],
-             [r30, r31, r32, r33]],
-    "imag": [[i00, i01, i02, i03],
-             [i10, i11, i12, i13],
-             [i20, i21, i22, i23],
-             [i30, i31, i32, i33]]
-}
+[
+    ["a00+b00j", "a01+b01j", "a02+b02j", "a03+b03j"],
+    ["a10+b10j", "a11+b11j", "a12+b12j", "a13+b13j"],
+    ["a20+b20j", "a21+b21j", "a22+b22j", "a23+b23j"],
+    ["a30+b30j", "a31+b31j", "a32+b32j", "a33+b33j"]
+]
 ```
 
 Example for a Bell state $\frac{1}{\sqrt{2}}(\lvert 00 \rangle + \lvert 11 \rangle)$:
 ```json
-{
-    "real": [[0.5, 0, 0, 0.5],
-             [0, 0, 0, 0],
-             [0, 0, 0, 0],
-             [0.5, 0, 0, 0.5]],
-    "imag": [[0, 0, 0, 0],
-             [0, 0, 0, 0],
-             [0, 0, 0, 0],
-             [0, 0, 0, 0]]
-}
+[
+    ["0.5+0j",  "0+0j",  "0+0j",  "0.5+0j"],
+    ["0+0j",    "0+0j",  "0+0j",  "0+0j"  ],
+    ["0+0j",    "0+0j",  "0+0j",  "0+0j"  ],
+    ["0.5+0j",  "0+0j",  "0+0j",  "0.5+0j"]
+]
 ```
 
 ## Testing
@@ -117,12 +109,12 @@ pytest tests/ -v
 
 The test suite (`tests/PPT_simulation_test.py`) validates all core functionality:
 
-| Test Class | Purpose |
-|------------|---------|
-| `TestRandomDensityMatrix` | Verifies trace=1, Hermiticity, positivity, and reproducibility |
-| `TestComputePartialTranspose` | Checks partial transpose properties and correctness |
-| `TestCheckSeparable` | Validates PPT criterion on Bell state and Werner states |
-| `TestRunEntanglementTest` | Ensures deterministic results with fixed random seed |
+| Test Class | Test Count | Purpose |
+|------------|-----------|---------|
+| `TestRandomDensityMatrix` | 4 | Verifies trace=1, Hermiticity, positivity, and reproducibility |
+| `TestComputePartialTranspose` | 3 | Double-transpose identity, product state invariance, Bell state known result |
+| `TestCheckSeparable` | 2 | Validates PPT criterion on Bell state and Werner states |
+| `TestRunEntanglementTest` | 1 | Ensures deterministic results with fixed random seed |
 
 
 ### Conclusion

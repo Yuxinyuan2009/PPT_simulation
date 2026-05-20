@@ -6,9 +6,20 @@ setup(
     description="PPT criterion for entanglement detection in two-qubit systems",
     author="Yu Xinyuan",
     packages=find_packages(),
+    install_requires=[
+        "numpy>=1.24.4",
+        "tqdm>=4.67.1",
+    ],
+    extras_require={
+        "dev": [
+            "pytest>=9.0.3",
+            "pytest-timeout>=2.4.0",
+        ],
+    },
     entry_points={
         "console_scripts": [
             "PPT-sim=PPT_simulation.__main__:main",
         ]
     },
+    python_requires=">=3.8",
 )

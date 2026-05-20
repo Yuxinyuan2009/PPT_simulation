@@ -5,7 +5,7 @@ DIM = 4 # total dimension of quantum systems
 DIM_A = 2 # the dimension of the first system
 DIM_B = 2 # the dimension of the second system
 
-SEED = 5 # random seed
+
 
 
 

@@ -2,7 +2,7 @@ import argparse
 import json
 import sys
 import numpy as np
-from PPT_simulation import run_entanglement_test, check_separable
+from .core import run_entanglement_test, check_separable
 
 def load_density_matrix_from_json(filepath: str) -> np.ndarray:
     """Load a density matrix from a JSON file.

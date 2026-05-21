@@ -2,7 +2,7 @@ import os
 import json
 import pytest
 import numpy as np
-from PPT_simulation.source import (
+from src.core import (
     _random_density_matrix,
     _compute_partial_transpose_first_subsystem,
     check_separable,
@@ -37,7 +37,7 @@ class TestRandomDensityMatrix:
         '''
         if filepath is None:
             current_dir = os.path.dirname(os.path.abspath(__file__))
-            filepath = os.path.join(current_dir, 'ref_matrices.json')
+            filepath = os.path.join(current_dir, 'fixtures/ref_matrices.json')
 
         with open(filepath, 'r') as f:
             data = json.load(f)

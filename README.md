@@ -10,6 +10,12 @@ This package implements the **Peres–Horodecki (PPT) criterion** to detect enta
 pip install -e .
 ```
 
+Install development dependencies:
+
+```bash
+pip install -r requirements/test.txt
+```
+
 ## Usage
 
 ### Command line
@@ -30,16 +36,16 @@ pip install -e .
 **Statistical test mode** (default):
 ```bash
 # Run with default settings
-python -m PPT_simulation
+python -m src
 
 # Custom random seed and number of trials
-python -m PPT_simulation --seed 42 --trials 50000
+python -m src --seed 42 --trials 50000
 ```
 
 **Single matrix check mode**:
 ```bash
 # Check a specific density matrix from a JSON file
-python -m PPT_simulation --check matrix.json
+python -m src --check matrix.json
 ```
 
 **Console script** (after installation):
@@ -51,7 +57,7 @@ PPT-sim --check matrix.json
 ### Python API
 
 ```python
-from PPT_simulation import check_separable, run_entanglement_test
+from src import check_separable, run_entanglement_test
 
 # Check a single density matrix (4x4 complex numpy array)
 is_separable = check_separable(rho)
@@ -93,12 +99,8 @@ Example for a Bell state $\frac{1}{\sqrt{2}}(\lvert 00 \rangle + \lvert 11 \rang
 
 ## Testing
 
-Install development dependencies:
-```bash
-pip install pytest pytest-timeout
-```
+Run the test suite from the project root (dev dependencies are listed in `requirements/test.txt`):
 
-Run the test suite from the project root:
 ```bash
 pytest tests/ -v
 ```
@@ -107,7 +109,7 @@ pytest tests/ -v
 
 ### Test Suite Overview
 
-The test suite (`tests/PPT_simulation_test.py`) validates all core functionality:
+The test suite (`tests/test_core.py` and `tests/test_main.py`) validates all functionality:
 
 | Test Class | Test Count | Purpose |
 |------------|-----------|---------|
@@ -115,6 +117,8 @@ The test suite (`tests/PPT_simulation_test.py`) validates all core functionality
 | `TestComputePartialTranspose` | 3 | Double-transpose identity, product state invariance, Bell state known result |
 | `TestCheckSeparable` | 2 | Validates PPT criterion on Bell state and Werner states |
 | `TestRunEntanglementTest` | 1 | Ensures deterministic results with fixed random seed |
+| `TestLoadDensityMatrixFromJson` | 8 | Tests JSON loading: success, file-not-found, invalid JSON, wrong shape, bad complex strings, trace warning, non-Hermitian warning |
+| `TestMainCLI` | 4 | Tests CLI entry points: `--check`, error handling, and statistical mode |
 
 
 ### Conclusion

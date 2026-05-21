@@ -18,7 +18,7 @@ setup(
     },
     entry_points={
         "console_scripts": [
-            "PPT-sim=PPT_simulation.__main__:main",
+            "PPT-sim=src.__main__:main",
         ]
     },
     python_requires=">=3.8",

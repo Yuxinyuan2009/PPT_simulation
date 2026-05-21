@@ -11,7 +11,7 @@ setup(
         "tqdm>=4.67.1",
     ],
     extras_require={
-        "dev": [
+        "test": [
             "pytest>=9.0.3",
             "pytest-timeout>=2.4.0",
         ],

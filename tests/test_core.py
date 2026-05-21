@@ -6,8 +6,22 @@ from src.core import (
     _random_density_matrix,
     _compute_partial_transpose_first_subsystem,
     check_separable,
-    run_entanglement_test
+    run_entanglement_test,
+    load_density_matrix_from_json,
 )
+
+
+FIXTURES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures')
+
+
+def _fixture_path(filename: str) -> str:
+    return os.path.join(FIXTURES_DIR, filename)
+
+
+def _load_bell_state() -> np.ndarray:
+    with open(_fixture_path('bell_state.json'), 'r') as f:
+        data = json.load(f)
+    return np.array([[complex(s) for s in row] for row in data])
 
 class TestRandomDensityMatrix:
     def test_trace(self):
@@ -113,4 +127,49 @@ class TestRunEntanglementTest:
         np.random.seed(5)
         result = run_entanglement_test()
         assert result == 24212, f"the number of separable states should be 24212 when the random seed is 5, but got {result}"
+
+
+class TestLoadDensityMatrixFromJson:
+    def test_valid_bell_state(self):
+        """Loading the Bell state JSON fixture should return the correct 4x4 density matrix."""
+        rho = load_density_matrix_from_json(_fixture_path('bell_state.json'))
+        expected = _load_bell_state()
+        assert np.allclose(rho, expected, atol=1e-15)
+
+    def test_file_not_found(self):
+        """A non-existent file path should raise FileNotFoundError."""
+        with pytest.raises(FileNotFoundError, match="file not found"):
+            load_density_matrix_from_json(_fixture_path('nonexistent.json'))
+
+    def test_invalid_json(self):
+        """Malformed JSON content should raise ValueError."""
+        with pytest.raises(ValueError, match="invalid JSON"):
+            load_density_matrix_from_json(_fixture_path('invalid_json.json'))
+
+    def test_not_a_list(self):
+        """A JSON object (not an array) should raise ValueError."""
+        with pytest.raises(ValueError, match="invalid matrix format"):
+            load_density_matrix_from_json(_fixture_path('not_a_list.json'))
+
+    def test_wrong_shape(self):
+        """A matrix that is not 4x4 should raise ValueError."""
+        with pytest.raises(ValueError, match="matrix must be 4x4"):
+            load_density_matrix_from_json(_fixture_path('wrong_shape.json'))
+
+    def test_invalid_complex_string(self):
+        """A matrix entry that cannot be parsed as a complex number should raise ValueError."""
+        with pytest.raises(ValueError, match="invalid matrix format"):
+            load_density_matrix_from_json(_fixture_path('invalid_complex.json'))
+
+    def test_not_trace_one_issues_warning(self, capsys):
+        """A valid 4x4 matrix with trace != 1 should print a warning (not exit)."""
+        rho = load_density_matrix_from_json(_fixture_path('not_trace_one.json'))
+        stderr = capsys.readouterr().err
+        assert "Warning: trace is" in stderr
+
+    def test_non_hermitian_issues_warning(self, capsys):
+        """A valid 4x4 matrix that is not Hermitian should print a warning (not exit)."""
+        rho = load_density_matrix_from_json(_fixture_path('non_hermitian.json'))
+        stderr = capsys.readouterr().err
+        assert "Warning: matrix is not Hermitian" in stderr
 

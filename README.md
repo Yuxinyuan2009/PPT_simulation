@@ -109,7 +109,7 @@ pytest tests/ -v
 
 ### Test Suite Overview
 
-The test suite (`tests/test_core.py` and `tests/test_main.py`) validates all functionality:
+The test suite (`tests/test_core.py` and `tests/test_cli.py`) validates all functionality:
 
 | Test Class | Test Count | Purpose |
 |------------|-----------|---------|
